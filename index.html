@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Buscador de Setor</title>
+<style>
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    max-width: 560px;
+    margin: 80px auto;
+    padding: 0 20px;
+    color: #222;
+  }
+  h1 {
+    font-size: 1.3rem;
+    margin-bottom: 24px;
+  }
+  .linha {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  button {
+    padding: 10px 16px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 6px;
+    background: #222;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:disabled {
+    background: #999;
+    cursor: default;
+  }
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+  <h1>Setor da empresa</h1>
+
+  <div class="linha">
+    <input type="text" id="nome" placeholder="Nome da empresa">
+    <button id="botao" onclick="resolver()">Resolver</button>
+  </div>
+
+  <textarea id="descricao" placeholder="A descrição aparecerá aqui..."></textarea>
+
+  <script>
+    async function resolver() {
+      const nome = document.getElementById("nome").value.trim();
+      if (!nome) return;
+
+      const botao = document.getElementById("botao");
+      const descricao = document.getElementById("descricao");
+
+      botao.disabled = true;
+      botao.textContent = "Buscando...";
+      descricao.value = "";
+
+      try {
+        const resp = await fetch(`/resolver?nome=${encodeURIComponent(nome)}`);
+        const dados = await resp.json();
+        descricao.value = dados.descricao;
+      } catch (erro) {
+        descricao.value = "Erro ao conectar com o servidor.";
+      } finally {
+        botao.disabled = false;
+        botao.textContent = "Resolver";
+      }
+    }
+  </script>
+</body>
+</html>
